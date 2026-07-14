@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solanum — Demo del embudo de participantes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#262626;
+    --navy-light:#3A3A3A;
+    --cream:#EBECEE;
+    --card:#FFFFFF;
+    --gold:#C28B5B;
+    --gold-dark:#8C6440;
+    --gold-bg:#F3E7DA;
+    --teal:#264A75;
+    --teal-bg:#E3EAF1;
+    --coral:#A33B2B;
+    --coral-bg:#F3E3DF;
+    --ink:#262626;
+    --ink-soft:#5C5F63;
+    --line:#D9DADC;
+    --font-display:'Big Shoulders', 'Segoe UI', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    line-height:1.5;
+  }
+  .topbar{
+    background:var(--navy);
+    color:#fff;
+    padding:16px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{
+    width:30px;height:30px;border-radius:6px;
+    background:var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;color:var(--navy);font-size:14px;
+  }
+  .brand-text{font-family:var(--font-display);font-size:18px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;}
+  .brand-sub{font-size:11px;color:#C9D2E3;font-weight:400;}
+  .tabs{display:flex;gap:6px;}
+  .tab-btn{
+    background:transparent;border:1px solid rgba(255,255,255,.25);
+    color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;
+    cursor:pointer;transition:.15s;
+  }
+  .tab-btn.active{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:600;}
+  .tab-btn:hover:not(.active){background:rgba(255,255,255,.12);}
+
+  .wrap{max-width:920px;margin:0 auto;padding:32px 20px 60px;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .panel-title{font-family:var(--font-display);font-size:26px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin:0 0 4px;}
+  .panel-desc{font-size:13.5px;color:var(--ink-soft);margin:0 0 24px;}
+
+  /* ---- Form view ---- */
+  .form-card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:28px 28px 24px;max-width:560px;margin:0 auto;
+  }
+  .ticket-edge{
+    height:8px;border-radius:14px 14px 0 0;
+    display:flex;overflow:hidden;
+    margin:-28px -28px 20px;
+  }
+  .ticket-edge span{flex:1;}
+  .ticket-edge span:nth-child(1){background:#EBECEE;}
+  .ticket-edge span:nth-child(2){background:#264A75;}
+  .ticket-edge span:nth-child(3){background:#262626;}
+  .ticket-edge span:nth-child(4){background:#C28B5B;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:5px;}
+  .field input[type=text],.field input[type=email],.field input[type=tel],.field select{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+    font-size:14px;font-family:inherit;background:#FCFBF8;
+  }
+  .field input:focus,.field select:focus{outline:2px solid var(--gold);outline-offset:0;border-color:var(--gold);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .check-field{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--ink-soft);margin-bottom:12px;}
+  .check-field input{margin-top:3px;}
+  .privacy-note{
+    background:var(--teal-bg);border-radius:8px;padding:10px 12px;font-size:12px;
+    color:var(--teal);margin-bottom:18px;
+  }
+  .submit-btn{
+    width:100%;padding:12px;background:var(--navy);color:#fff;border:none;
+    border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;
+  }
+  .submit-btn:hover{background:var(--navy-light);}
+  .confirm-screen{text-align:center;padding:40px 20px;}
+  .confirm-icon{
+    width:52px;height:52px;border-radius:50%;background:var(--teal-bg);color:var(--teal);
+    display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 16px;
+  }
+  .dup-warning{
+    background:var(--coral-bg);color:var(--coral);border-radius:8px;padding:10px 12px;
+    font-size:12.5px;margin-bottom:14px;display:none;
+  }
+
+  /* ---- Stepper (participant journey) ---- */
+  .journey-card{max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;display:none;}
+  .journey-head{text-align:center;margin-bottom:26px;}
+  .journey-head h3{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.5px;margin:0 0 4px;font-size:20px;}
+  .journey-head p{margin:0;font-size:12.5px;color:var(--ink-soft);}
+  .stepper{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;position:relative;}
+  .step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;text-align:center;}
+  .step-dot{
+    width:26px;height:26px;border-radius:50%;background:var(--cream);border:2px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink-soft);
+    z-index:2;
+  }
+  .step-line{position:absolute;top:13px;left:-50%;width:100%;height:2px;background:var(--line);z-index:1;}
+  .step:first-child .step-line{display:none;}
+  .step-label{font-size:10.5px;color:var(--ink-soft);margin-top:6px;max-width:70px;}
+  .step.done .step-dot{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .step.done .step-line{background:var(--teal);}
+  .step.current .step-dot{background:var(--gold);border-color:var(--gold);color:var(--navy);}
+  .step.current .step-label{color:var(--ink);font-weight:600;}
+  .journey-next{background:var(--teal-bg);border-radius:10px;padding:14px 16px;text-align:center;margin-bottom:14px;}
+  .journey-next p{margin:0 0 10px;font-size:13px;color:var(--teal);}
+  .journey-done{background:var(--navy);color:#fff;border-radius:10px;padding:16px;text-align:center;}
+  .journey-done-festive{background:linear-gradient(135deg, var(--navy), var(--navy-light));padding:24px 20px;}
+  .confetti-row{font-size:26px;margin-bottom:8px;letter-spacing:6px;}
+  .festive-title{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.5px;font-size:20px;font-weight:600;margin:0 0 8px;color:var(--gold);}
+  .festive-text{font-size:13px;margin:0 0 10px;color:#E4E9F2;line-height:1.5;}
+  .festive-sub{font-size:13px;font-weight:600;margin:0;color:#fff;}
+  .journey-note{font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:14px;}
+  .doc-upload{background:#fff;border:1px dashed var(--line);border-radius:8px;padding:10px 12px;text-align:left;}
+  .doc-label{display:block;font-size:11.5px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;}
+  .doc-input{width:100%;font-size:12px;}
+  .doc-status{font-size:12px;color:var(--ink-soft);margin-top:6px;}
+
+  /* ---- Mini stepper for organizer table rows ---- */
+  .mini-stepper{display:flex;align-items:center;gap:3px;margin-top:5px;}
+  .mini-dot{width:8px;height:8px;border-radius:50%;background:var(--line);}
+  .mini-dot.done{background:var(--teal);}
+  .mini-dot.current{background:var(--gold);}
+  .progress-bar{display:flex;gap:3px;margin-top:7px;width:150px;}
+  .progress-seg{flex:1;height:7px;border-radius:4px;background:var(--line);}
+  .progress-seg.done{background:var(--teal);}
+  .progress-seg.current{background:var(--gold);}
+  .progress-caption{font-size:10.5px;color:var(--ink-soft);margin-top:4px;}
+  .back-btn{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:11px;cursor:pointer;color:var(--ink-soft);}
+  .back-btn:hover{border-color:var(--coral);color:var(--coral);}
+  .back-btn:disabled{opacity:.4;cursor:not-allowed;}
+  .docs-toggle{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;color:var(--ink-soft);margin-top:5px;}
+  .docs-toggle:hover{border-color:var(--gold);color:var(--gold-dark);}
+  .docs-panel{display:none;margin-top:6px;background:#FBFAF6;border:1px solid var(--line);border-radius:8px;padding:8px 10px;}
+  .docs-row{display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0;}
+  .docs-row .ok{color:var(--teal);}
+  .docs-row .pending{color:var(--coral);}
+
+  /* ---- Login gate ---- */
+  .gate{
+    max-width:380px;margin:60px auto;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:32px 28px;text-align:center;
+  }
+  .gate i{font-size:26px;color:var(--gold-dark);}
+  .gate h3{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 4px;font-size:19px;}
+  .gate p{font-size:13px;color:var(--ink-soft);margin:0 0 18px;}
+  .gate input{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+    font-size:14px;margin-bottom:10px;text-align:center;letter-spacing:1px;
+  }
+  .gate-hint{font-size:11.5px;color:var(--ink-soft);margin-top:10px;}
+  .gate-error{font-size:12.5px;color:var(--coral);margin:-4px 0 10px;display:none;}
+
+  /* ---- Dashboard ---- */
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;}
+  .stat .num{font-size:22px;font-weight:600;}
+  .stat .lab{font-size:11.5px;color:var(--ink-soft);}
+
+  .trip-dates-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:20px;}
+  .trip-dates-title{font-size:14px;font-weight:600;margin:0 0 3px;}
+  .trip-dates-sub{font-size:12px;color:var(--ink-soft);margin:0 0 14px;}
+  .trip-dates-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .trip-dates-grid input[type=date]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#FCFBF8;}
+
+  .push-section{
+    background:var(--navy);color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:28px;
+  }
+  .push-title{font-size:14px;font-weight:600;margin:0 0 2px;display:flex;align-items:center;gap:8px;}
+  .push-sub{font-size:12px;color:#C9D2E3;margin:0 0 14px;}
+  .push-item{
+    background:rgba(255,255,255,.08);border-radius:8px;padding:10px 12px;
+    display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;
+  }
+  .push-item:last-child{margin-bottom:0;}
+  .push-name{font-weight:600;}
+  .push-meta{font-size:11.5px;color:#C9D2E3;}
+  .push-actions{display:flex;gap:6px;}
+  .pill-btn{
+    background:rgba(255,255,255,.15);border:none;color:#fff;font-size:11.5px;
+    padding:5px 9px;border-radius:14px;cursor:pointer;
+  }
+  .pill-btn:hover{background:rgba(255,255,255,.28);}
+  .copy-btn{background:var(--gold);color:var(--navy);font-weight:600;}
+  .push-empty{font-size:13px;color:#C9D2E3;padding:6px 0;}
+
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line);}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);padding:10px 12px;border-bottom:1px solid var(--line);background:#FBFAF6;}
+  td{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  .name-cell{font-weight:600;}
+  .sub-cell{font-size:11.5px;color:var(--ink-soft);}
+  .stage-chip{
+    display:inline-block;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:600;
+  }
+  .stage-applied{background:#E3E4E6;color:#3F4245;}
+  .stage-progress{background:var(--gold-bg);color:var(--gold-dark);}
+  .stage-confirmed{background:var(--teal-bg);color:var(--teal);}
+  .stage-ready{background:var(--navy);color:#fff;}
+  .stage-withdrawn{background:#F1EFE8;color:#5F5E5A;}
+  .overdue-badge{color:var(--coral);font-size:11px;font-weight:600;margin-left:6px;}
+  .toggle-wrap{display:flex;gap:14px;}
+  .toggle{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-soft);cursor:pointer;}
+  .toggle input{cursor:pointer;}
+  .row-actions{display:flex;gap:6px;}
+  .icon-btn{
+    background:none;border:1px solid var(--line);border-radius:6px;padding:5px 8px;
+    font-size:11px;cursor:pointer;color:var(--ink-soft);
+  }
+  .icon-btn:hover{border-color:var(--gold);color:var(--gold-dark);}
+  .msg-preview{
+    display:none;margin-top:10px;background:rgba(255,255,255,.08);border-radius:8px;
+    padding:10px 12px;font-size:12.5px;white-space:pre-wrap;color:#fff;
+  }
+  .logout-link{color:#C9D2E3;font-size:12px;background:none;border:none;cursor:pointer;text-decoration:underline;}
+
+  /* ---- Agents view ---- */
+  .agent-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .agent-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;}
+  .agent-card.agent-a{background:#FBFAF8;}
+  .agent-head h3{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.3px;font-size:16px;margin:6px 0 10px;}
+  .agent-badge{display:inline-block;font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:12px;}
+  .agent-badge.scope-in{background:var(--teal-bg);color:var(--teal);}
+  .agent-badge.scope-out{background:var(--coral-bg);color:var(--coral);}
+  .agent-desc{font-size:12.5px;color:var(--ink-soft);margin:0 0 14px;}
+  .field-label{display:block;font-size:11.5px;font-weight:600;color:var(--ink-soft);margin-bottom:5px;}
+  .agent-card select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#FCFBF8;}
+  .agent-loading{font-size:12.5px;color:var(--ink-soft);margin-top:12px;}
+  .agent-result{margin-top:16px;background:var(--teal-bg);border-radius:10px;padding:14px 16px;}
+  .agent-result h4{margin:0 0 8px;font-size:13px;color:var(--teal);}
+  .agent-result-row{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;color:var(--ink);}
+  .agent-tier-table{width:100%;margin-top:8px;border-collapse:collapse;}
+  .agent-tier-table td{padding:4px 6px;font-size:12px;border-bottom:1px solid rgba(0,0,0,.06);}
+  .agent-tier-table tr.applies td{font-weight:600;color:var(--teal);}
+  .agent-conditions{display:none;margin-top:12px;background:var(--coral-bg);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--coral);}
+  .agent-conditions ul{margin:6px 0;padding-left:18px;}
+  .agent-conditions li{margin-bottom:4px;}
+  .agent-sim-warning{background:var(--coral-bg);color:var(--coral);border-radius:8px;padding:9px 12px;font-size:11.5px;margin-bottom:10px;}
+  .agent-result.agent-result-a{background:#FBFAF6;border:1px solid var(--line);}
+  .agent-result.agent-result-a h4{color:var(--coral);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">S</div>
+    <div>
+      <div class="brand-text">Solanum</div>
+      <div class="brand-sub">Embudo de participantes — demo de clase</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-form" onclick="showView('form')">Formulario público</button>
+    <button class="tab-btn" id="tab-dash" onclick="showView('gate')">Panel del organizador</button>
+    <button class="tab-btn" id="tab-agents" onclick="showView('agents')">Agentes IA</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- PUBLIC APPLICATION FORM -->
+  <div class="view active" id="view-form">
+    <p class="panel-title">Así lo ve un estudiante</p>
+    <p class="panel-desc">URL abierta, sin inicio de sesión. Al enviar, la persona entra al embudo en la etapa "Applied".</p>
+
+    <div class="form-card" id="form-card">
+      <div class="ticket-edge"><span></span><span></span><span></span><span></span></div>
+      <div id="dup-warning" class="dup-warning">Ese número de WhatsApp ya está registrado. Si crees que es un error, contacta a la mesa directiva.</div>
+      <div class="field"><label>Nombre(s)</label><input type="text" id="f-first" placeholder="María"></div>
+      <div class="field"><label>Apellido(s)</label><input type="text" id="f-last" placeholder="González"></div>
+      <div class="field"><label>Número de WhatsApp</label><input type="tel" id="f-wa" placeholder="55 1234 5678"></div>
+      <div class="row2">
+        <div class="field"><label>Escuela / campus</label><input type="text" id="f-school" placeholder="Campus Monterrey"></div>
+        <div class="field"><label>Programa / carrera</label><input type="text" id="f-program" placeholder="Ingeniería Industrial"></div>
+      </div>
+      <div class="field"><label>Correo (opcional)</label><input type="email" id="f-email" placeholder="maria@correo.com"></div>
+      <div class="check-field"><input type="checkbox" id="f-adult"><span>Confirmo que soy mayor de 18 años.</span></div>
+      <div class="check-field"><input type="checkbox" id="f-consent"><span>Acepto el tratamiento de mis datos conforme al aviso de privacidad.</span></div>
+      <div class="privacy-note">Aviso de privacidad: tus datos (nombre y contacto) se usan únicamente para coordinar tu participación en el viaje y no se comparten fuera de la agencia logística.</div>
+      <button class="submit-btn" onclick="submitForm()">Enviar solicitud</button>
+    </div>
+
+    <div class="journey-card" id="journey-card">
+      <div class="journey-head">
+        <h3 id="journey-name">Tu solicitud</h3>
+        <p>Así avanza tu lugar en el viaje, un paso a la vez — no te puedes saltar ninguno.</p>
+      </div>
+      <div class="stepper" id="stepper"></div>
+      <div id="journey-action"></div>
+      <div style="text-align:center;margin-top:4px;">
+        <button class="back-btn" id="journey-back-btn" onclick="moveBackJourney()">← Retroceder un paso</button>
+      </div>
+      <p class="journey-note">La mesa directiva ve este mismo avance en tiempo real en su panel.</p>
+      <div style="text-align:center;margin-top:16px;">
+        <button class="submit-btn" style="background:var(--gold);color:var(--navy);width:auto;padding:9px 18px;" onclick="resetForm()">Enviar otra solicitud (demo)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN GATE -->
+  <div class="view" id="view-gate">
+    <div class="gate">
+      <i>🔒</i>
+      <h3>Panel del organizador</h3>
+      <p>Acceso compartido de la mesa directiva (2–3 personas). El roster nunca es visible sin iniciar sesión.</p>
+      <input type="password" id="pw-input" placeholder="Contraseña" onkeydown="if(event.key==='Enter')tryLogin()">
+      <div class="gate-error" id="pw-error">Contraseña incorrecta. Intenta de nuevo.</div>
+      <button class="submit-btn" onclick="tryLogin()">Entrar</button>
+      <div class="gate-hint">Demo de clase — contraseña: <strong>lead2026</strong></div>
+    </div>
+  </div>
+
+  <!-- ORGANIZER DASHBOARD -->
+  <div class="view" id="view-dash">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+      <p class="panel-title" style="margin-bottom:0;">Así lo ve la mesa directiva</p>
+      <div style="display:flex;gap:14px;align-items:baseline;">
+        <button class="logout-link" style="color:var(--ink-soft);" onclick="refreshDash()">↻ Actualizar</button>
+        <button class="logout-link" style="color:var(--ink-soft);" onclick="logout()">Cerrar sesión</button>
+      </div>
+    </div>
+    <p class="panel-desc">Cada fila es un participante real. Los interruptores son los controles centrales: "Confirmado" se calcula solo. Los datos se guardan compartidos — cualquiera que entre a este panel ve y edita el mismo roster.</p>
+
+    <div class="trip-dates-card">
+      <p class="trip-dates-title">Fechas límite del viaje</p>
+      <p class="trip-dates-sub">Los días de atraso de cada participante se calculan solos contra estas fechas, y de ahí sale el mensaje automático de cada quien. Si dejas una vacía, esa transición no genera atrasos ni avisos.</p>
+      <div class="trip-dates-grid">
+        <div>
+          <label class="field-label">Fecha límite — firmar contrato</label>
+          <input type="date" id="trip-contract-date" onchange="updateTripDates()">
+        </div>
+        <div>
+          <label class="field-label">Fecha límite — primer pago / depósito</label>
+          <input type="date" id="trip-deposit-date" onchange="updateTripDates()">
+        </div>
+        <div>
+          <label class="field-label">Fecha límite — vuelos / pasaporte</label>
+          <input type="date" id="trip-flights-date" onchange="updateTripDates()">
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-row" id="stat-row"></div>
+
+    <div class="push-section">
+      <p class="push-title"><span>Push de hoy</span></p>
+      <p class="push-sub">A quién avisar hoy, agrupado por transición, más atrasados primero.</p>
+      <div id="push-list"></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Participante</th>
+          <th>Etapa y avance</th>
+          <th>Contrato / depósito</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="roster-body"></tbody>
+    </table>
+  </div>
+
+  <!-- AGENTS VIEW -->
+  <div class="view" id="view-agents">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+      <p class="panel-title" style="margin-bottom:0;">Dos agentes, mismo problema, distinto alcance</p>
+      <button class="logout-link" style="color:var(--ink-soft);" onclick="refreshAgents()">↻ Actualizar</button>
+    </div>
+    <p class="panel-desc">"Leer un documento y extraer datos" es la misma tarea técnica en los dos casos. Lo que cambia es de quién es el dato.</p>
+
+    <div class="agent-grid">
+
+      <div class="agent-card agent-b">
+        <div class="agent-head">
+          <div>
+            <div class="agent-badge scope-in">Dentro de alcance · F-10–F-13</div>
+            <h3>Agente B — Lector de documentos de la agencia</h3>
+          </div>
+        </div>
+        <p class="agent-desc">Lee el PDF de itinerario o presupuesto que manda la agencia, extrae versión, fecha y tabla de precios, y la compara contra la vigente.</p>
+
+        <label class="field-label">Elegir documento a leer</label>
+        <select id="agencyDocSelect"></select>
+        <button class="submit-btn" style="width:auto;padding:9px 18px;margin-top:10px;" onclick="runAgentB()">Leer con el agente</button>
+
+        <div id="agentB-loading" class="agent-loading" style="display:none;">Extrayendo versión, fecha y tabla de precios…</div>
+        <div id="agentB-result"></div>
+      </div>
+
+      <div class="agent-card agent-a">
+        <div class="agent-head">
+          <div>
+            <div class="agent-badge scope-out">Fuera de alcance en v1 · §4.2 / O-2 / O-3</div>
+            <h3>Agente A — Lector de documentos del participante</h3>
+          </div>
+        </div>
+        <p class="agent-desc">Leería el contrato firmado, el comprobante de depósito o la identificación del participante para extraer sus datos automáticamente. <strong>Simulación educativa</strong> — los datos que muestra son inventados, no leídos de un archivo real.</p>
+
+        <label class="field-label">Elegir archivo subido por un participante</label>
+        <select id="participantDocSelect"></select>
+        <button class="submit-btn" style="width:auto;padding:9px 18px;margin-top:10px;" onclick="runAgentA()">Leer con el agente (simulación)</button>
+
+        <div id="agentA-loading" class="agent-loading" style="display:none;">Extrayendo datos del documento…</div>
+        <div id="agentA-result"></div>
+
+        <button class="docs-toggle" style="margin-top:14px;" onclick="toggleAgentAConditions()">¿Por qué sigue bloqueado en producción?</button>
+        <div class="agent-conditions" id="agentA-conditions">
+          <p>El PRD lo excluye a propósito de v1:</p>
+          <ul>
+            <li>§4.2 — documentos sensibles deben seguir fuera del producto; solo se guarda estatus.</li>
+            <li>§13/§14 — nombre y contacto ya son datos personales (LFPDPPP); identificación sube la categoría de riesgo.</li>
+            <li>O-2 / O-3 — cómo se firma el contrato legalmente y qué dato sensible puede entrar siguen abiertas.</li>
+          </ul>
+          <p>Se activaría solo si O-2 y O-3 se cierran <strong>y</strong> existe un diseño de seguridad y retención para estos archivos.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+let participants = [
+  {id:1, first:"María", last:"González", wa:"55 1234 5678", school:"Campus Monterrey", program:"Ing. Industrial", contract:true, deposit:true, ready:false, withdrawn:false, docs:{contract:"contrato_maria_firmado.pdf", deposit:"comprobante_maria.jpg"}},
+  {id:2, first:"Jorge", last:"Ramírez", wa:"55 8765 4321", school:"Campus Toluca", program:"Negocios Internacionales", contract:true, deposit:false, ready:false, withdrawn:false, docs:{contract:"contrato_jorge.pdf"}},
+  {id:3, first:"Ana", last:"Pérez", wa:"55 2468 1357", school:"Campus CDMX", program:"Diseño", contract:false, deposit:false, ready:false, withdrawn:false, docs:{}},
+  {id:4, first:"Luis", last:"Domínguez", wa:"55 9988 7766", school:"Campus Monterrey", program:"Mecatrónica", contract:true, deposit:true, ready:true, withdrawn:false, docs:{contract:"contrato_luis.pdf", deposit:"comprobante_luis.pdf", ready:"identificacion_luis.pdf"}},
+  {id:5, first:"Sofía", last:"Reyes", wa:"55 1122 3344", school:"Campus Puebla", program:"Arquitectura", contract:false, deposit:false, ready:false, withdrawn:true, docs:{}}
+];
+
+function fmtDate(d){ return d.toISOString().slice(0,10); }
+function addDays(base, n){ const d = new Date(base); d.setDate(d.getDate()+n); return d; }
+const today0 = new Date(); today0.setHours(0,0,0,0);
+let tripDates = {
+  contract: fmtDate(addDays(today0, -5)),
+  deposit: fmtDate(addDays(today0, -3)),
+  flights: fmtDate(addDays(today0, 20))
+};
+function newParticipantId(){
+  return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
+}
+let demoParticipantId = null;
+const STAGES = [
+  {key:'applied',   label:'Solicitud'},
+  {key:'contract',  label:'Contrato'},
+  {key:'deposit',   label:'Depósito'},
+  {key:'confirmed', label:'Confirmado'},
+  {key:'ready',     label:'Listo p/volar'}
+];
+const DOC_REQUIREMENTS = {
+  contract:{label:'Firmar contrato', docLabel:'Contrato firmado (PDF)', pushLabel:'firmar el contrato'},
+  deposit:{label:'Confirmar depósito', docLabel:'Comprobante de depósito', pushLabel:'confirmar el depósito'},
+  ready:{label:'¡Listo para volar! 🎉', docLabel:'Identificación / pasaporte', pushLabel:'subir tu identificación o pasaporte'}
+};
+
+let agencyDocs = [
+  {id:'a1', type:'Itinerario', version:'v3', date:'20 jun 2026', changelog:'Se agregó día libre en Guadalajara.', current:true, tiers:null},
+  {id:'a2', type:'Presupuesto', version:'v4', date:'01 jul 2026', changelog:'Ajuste de tarifa aérea por temporada alta.', current:true,
+    tiers:[{min:0,max:99,price:8200},{min:100,max:149,price:7600},{min:150,max:999,price:7100}]},
+  {id:'a3', type:'Presupuesto', version:'v3', date:'10 jun 2026', changelog:'Versión anterior, sin ajuste de temporada.', current:false,
+    tiers:[{min:0,max:99,price:8500},{min:100,max:149,price:7900},{min:150,max:999,price:7400}]}
+];
+
+/* ---- Shared persistent storage (visible to everyone using this artifact) ---- */
+async function saveParticipants(){
+  try{ await window.storage.set('solanum_participants', JSON.stringify(participants), true); }
+  catch(e){ console.error('No se pudo guardar el roster', e); }
+}
+async function saveTripDates(){
+  try{ await window.storage.set('solanum_tripdates', JSON.stringify(tripDates), true); }
+  catch(e){ console.error('No se pudieron guardar las fechas', e); }
+}
+async function saveAgencyDocs(){
+  try{ await window.storage.set('solanum_agencydocs', JSON.stringify(agencyDocs), true); }
+  catch(e){ console.error('No se pudieron guardar los documentos de agencia', e); }
+}
+async function pullLatest(){
+  try{ const r = await window.storage.get('solanum_participants', true); if(r && r.value) participants = JSON.parse(r.value); }catch(e){}
+  try{ const r = await window.storage.get('solanum_tripdates', true); if(r && r.value) tripDates = JSON.parse(r.value); }catch(e){}
+  try{ const r = await window.storage.get('solanum_agencydocs', true); if(r && r.value) agencyDocs = JSON.parse(r.value); }catch(e){}
+}
+async function refreshDash(){
+  await pullLatest();
+  renderDash();
+  if(demoParticipantId!==null) renderJourney();
+}
+async function refreshAgents(){
+  await pullLatest();
+  renderAgentB();
+  populateAgentASelect();
+}
+(async function initSharedState(){
+  let hadP=true, hadT=true, hadA=true;
+  try{ const r = await window.storage.get('solanum_participants', true); participants = JSON.parse(r.value); }catch(e){ hadP=false; }
+  try{ const r = await window.storage.get('solanum_tripdates', true); tripDates = JSON.parse(r.value); }catch(e){ hadT=false; }
+  try{ const r = await window.storage.get('solanum_agencydocs', true); agencyDocs = JSON.parse(r.value); }catch(e){ hadA=false; }
+  if(!hadP) await saveParticipants();
+  if(!hadT) await saveTripDates();
+  if(!hadA) await saveAgencyDocs();
+  renderDash();
+
+  try{
+    const my = await window.storage.get('solanum_my_participant_id', false);
+    const myId = my && my.value;
+    const p = myId ? participants.find(x=>x.id===myId) : null;
+    if(p && !p.withdrawn){
+      demoParticipantId = myId;
+      document.getElementById('form-card').style.display='none';
+      document.getElementById('journey-card').style.display='block';
+      renderJourney();
+    }
+  }catch(e){}
+})();
+
+function confirmedCount(){
+  return participants.filter(p=>!p.withdrawn && currentStepIndex(p)>=3).length;
+}
+function resolveTier(tiers,count){
+  return tiers.find(t=>count>=t.min && count<=t.max) || null;
+}
+function populateAgencySelect(){
+  const sel = document.getElementById('agencyDocSelect');
+  if(!sel) return;
+  sel.innerHTML = agencyDocs.map(d=>`<option value="${d.id}">${d.type} ${d.version} — ${d.date}${d.current?' (vigente)':''}</option>`).join('');
+}
+function renderAgentB(){
+  populateAgencySelect();
+  document.getElementById('agentB-result').innerHTML = '';
+  document.getElementById('agentB-loading').style.display = 'none';
+}
+function runAgentB(){
+  const id = document.getElementById('agencyDocSelect').value;
+  const doc = agencyDocs.find(d=>d.id===id);
+  document.getElementById('agentB-result').innerHTML = '';
+  document.getElementById('agentB-loading').style.display = 'block';
+  setTimeout(()=>{
+    document.getElementById('agentB-loading').style.display = 'none';
+    renderAgentBResult(doc);
+  }, 700);
+}
+function renderAgentBResult(doc){
+  const count = confirmedCount();
+  let tierHtml = '';
+  if(doc.tiers){
+    const applied = resolveTier(doc.tiers, count);
+    tierHtml = `
+      <table class="agent-tier-table">
+        ${doc.tiers.map(t=>{
+          const isApplied = applied && t===applied;
+          return `<tr class="${isApplied?'applies':''}"><td>${t.min}–${t.max} confirmados</td><td>$${t.price.toLocaleString('es-MX')} MXN</td>${isApplied?'<td>← tier actual</td>':'<td></td>'}</tr>`;
+        }).join('')}
+      </table>`;
+  }
+  const otherVersions = agencyDocs.filter(d=>d.type===doc.type && d.id!==doc.id);
+  document.getElementById('agentB-result').innerHTML = `
+    <div class="agent-result">
+      <h4>Extraído por el agente</h4>
+      <div class="agent-result-row"><span>Tipo</span><span>${doc.type}</span></div>
+      <div class="agent-result-row"><span>Versión</span><span>${doc.version}</span></div>
+      <div class="agent-result-row"><span>Fecha</span><span>${doc.date}</span></div>
+      <div class="agent-result-row"><span>Qué cambió</span><span>${doc.changelog}</span></div>
+      ${doc.tiers ? `<div class="agent-result-row"><span>Confirmados ahora</span><span>${count}</span></div>${tierHtml}` : ''}
+      ${otherVersions.length ? `<button class="pill-btn copy-btn" style="margin-top:10px;" onclick="markCurrent('${doc.id}')">${doc.current ? 'Ya es la vigente' : 'Marcar esta versión como vigente'}</button>` : ''}
+    </div>`;
+}
+function markCurrent(id){
+  const doc = agencyDocs.find(d=>d.id===id);
+  agencyDocs.filter(d=>d.type===doc.type).forEach(d=>d.current=false);
+  doc.current = true;
+  populateAgencySelect();
+  document.getElementById('agencyDocSelect').value = id;
+  renderAgentBResult(doc);
+  saveAgencyDocs();
+}
+function toggleAgentAConditions(){
+  const el = document.getElementById('agentA-conditions');
+  el.style.display = el.style.display==='block' ? 'none' : 'block';
+}
+
+function listUploadedDocs(){
+  const out = [];
+  participants.forEach(p=>{
+    Object.keys(p.docs).forEach(k=>{
+      out.push({pid:p.id, key:k, filename:p.docs[k], name:`${p.first} ${p.last}`, docLabel:DOC_REQUIREMENTS[k].docLabel});
+    });
+  });
+  return out;
+}
+function populateAgentASelect(){
+  const sel = document.getElementById('participantDocSelect');
+  if(!sel) return;
+  const docs = listUploadedDocs();
+  if(docs.length===0){
+    sel.innerHTML = `<option value="">Ningún participante ha subido documentos todavía</option>`;
+    return;
+  }
+  sel.innerHTML = docs.map((d,i)=>`<option value="${i}">${d.name} — ${d.docLabel} (${d.filename})</option>`).join('');
+}
+function simulateExtraction(d, p){
+  if(d.key==='contract') return [
+    {k:'Firmante detectado', v:`${p.first} ${p.last}`},
+    {k:'Estatus', v:'Firma presente (simulado)'},
+    {k:'Coincide con el registro', v:'Sí'}
+  ];
+  if(d.key==='deposit') return [
+    {k:'Monto detectado', v:'$3,500 MXN (simulado)'},
+    {k:'Referencia', v:`REF-${p.id}-2026 (simulado)`},
+    {k:'Coincide con participante', v:'Sí'}
+  ];
+  return [
+    {k:'Nombre detectado', v:`${p.first} ${p.last}`},
+    {k:'Tipo de documento', v:'INE / pasaporte (simulado)'},
+    {k:'Vigencia', v:'No vencido (simulado)'}
+  ];
+}
+function runAgentA(){
+  const sel = document.getElementById('participantDocSelect');
+  const idx = sel.value;
+  const docs = listUploadedDocs();
+  document.getElementById('agentA-result').innerHTML = '';
+  if(idx==='' || !docs[idx]) return;
+  document.getElementById('agentA-loading').style.display = 'block';
+  setTimeout(()=>{
+    document.getElementById('agentA-loading').style.display = 'none';
+    const d = docs[idx];
+    const p = participants.find(x=>x.id===d.pid);
+    const fields = simulateExtraction(d, p);
+    document.getElementById('agentA-result').innerHTML = `
+      <div class="agent-sim-warning">⚠️ Simulación de clase. En v1 real este agente permanece bloqueado hasta cerrar O-2/O-3 y definir retención bajo LFPDPPP.</div>
+      <div class="agent-result agent-result-a">
+        <h4>Extraído por el agente (simulado)</h4>
+        <div class="agent-result-row"><span>Participante</span><span>${p.first} ${p.last}</span></div>
+        <div class="agent-result-row"><span>Documento</span><span>${d.docLabel}</span></div>
+        <div class="agent-result-row"><span>Archivo</span><span>${d.filename}</span></div>
+        ${fields.map(f=>`<div class="agent-result-row"><span>${f.k}</span><span>${f.v}</span></div>`).join('')}
+      </div>`;
+  }, 700);
+}
+
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('tab-form').classList.toggle('active', name==='form');
+  document.getElementById('tab-dash').classList.toggle('active', name==='gate' || name==='dash');
+  document.getElementById('tab-agents').classList.toggle('active', name==='agents');
+  if(name==='form') document.getElementById('view-form').classList.add('active');
+  if(name==='gate') document.getElementById('view-gate').classList.add('active');
+  if(name==='dash') document.getElementById('view-dash').classList.add('active');
+  if(name==='agents'){ document.getElementById('view-agents').classList.add('active'); refreshAgents(); }
+}
+
+async function submitForm(){
+  const wa = document.getElementById('f-wa').value.trim();
+  document.getElementById('dup-warning').style.display='none';
+  if(!wa){ alert('El número de WhatsApp es obligatorio.'); return; }
+  await pullLatest();
+  const dup = participants.some(p=>p.wa===wa);
+  if(dup){ document.getElementById('dup-warning').style.display='block'; return; }
+  if(!document.getElementById('f-adult').checked || !document.getElementById('f-consent').checked){
+    alert('Debes confirmar mayoría de edad y aceptar el aviso de privacidad.'); return;
+  }
+  const id = newParticipantId();
+  participants.push({
+    id:id,
+    first:document.getElementById('f-first').value||'Nuevo',
+    last:document.getElementById('f-last').value||'Participante',
+    wa:wa, school:document.getElementById('f-school').value,
+    program:document.getElementById('f-program').value,
+    contract:false, deposit:false, ready:false, withdrawn:false, docs:{}
+  });
+  demoParticipantId = id;
+  document.getElementById('form-card').style.display='none';
+  document.getElementById('journey-card').style.display='block';
+  renderJourney();
+  renderDash();
+  saveParticipants();
+  try{ await window.storage.set('solanum_my_participant_id', id, false); }catch(e){}
+}
+function resetForm(){
+  document.getElementById('form-card').style.display='block';
+  document.getElementById('journey-card').style.display='none';
+  demoParticipantId = null;
+  ['f-first','f-last','f-wa','f-school','f-program','f-email'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-adult').checked=false;
+  document.getElementById('f-consent').checked=false;
+  window.storage.delete('solanum_my_participant_id', false).catch(()=>{});
+}
+
+function currentStepIndex(p){
+  if(p.ready) return 4;
+  if(p.contract && p.deposit) return 3;
+  if(p.contract) return 2;
+  return 1;
+}
+function nextStepKey(p){
+  if(p.ready) return null;
+  if(p.contract && p.deposit) return 'ready';
+  if(!p.contract) return 'contract';
+  if(!p.deposit) return 'deposit';
+  return null;
+}
+function stepDeadline(stepKey){
+  if(stepKey==='contract') return tripDates.contract;
+  if(stepKey==='deposit') return tripDates.deposit;
+  if(stepKey==='ready') return tripDates.flights;
+  return null;
+}
+function daysOverdue(p){
+  if(p.withdrawn) return 0;
+  const stepKey = nextStepKey(p);
+  if(!stepKey) return 0;
+  const deadline = stepDeadline(stepKey);
+  if(!deadline) return 0;
+  const dl = new Date(deadline+'T00:00:00');
+  const diff = Math.floor((today0 - dl) / 86400000);
+  return diff>0 ? diff : 0;
+}
+function updateTripDates(){
+  tripDates.contract = document.getElementById('trip-contract-date').value;
+  tripDates.deposit = document.getElementById('trip-deposit-date').value;
+  tripDates.flights = document.getElementById('trip-flights-date').value;
+  renderDash();
+  saveTripDates();
+}
+function populateTripDatesInputs(){
+  document.getElementById('trip-contract-date').value = tripDates.contract;
+  document.getElementById('trip-deposit-date').value = tripDates.deposit;
+  document.getElementById('trip-flights-date').value = tripDates.flights;
+}
+function moveBack(id){
+  const p = participants.find(x=>x.id===id);
+  if(!p) return;
+  if(p.ready){ p.ready=false; delete p.docs.ready; }
+  else if(p.deposit){ p.deposit=false; delete p.docs.deposit; }
+  else if(p.contract){ p.contract=false; delete p.docs.contract; }
+  renderDash();
+  if(id===demoParticipantId) renderJourney();
+  saveParticipants();
+}
+function moveBackJourney(){
+  if(demoParticipantId!==null) moveBack(demoParticipantId);
+}
+function renderJourney(){
+  const p = participants.find(x=>x.id===demoParticipantId);
+  if(!p) return;
+  document.getElementById('journey-name').textContent = `${p.first} ${p.last}`;
+  const idx = currentStepIndex(p);
+  document.getElementById('stepper').innerHTML = STAGES.map((s,i)=>{
+    let cls='step';
+    if(i<idx) cls+=' done';
+    else if(i===idx) cls+=' current';
+    const dotContent = i<idx ? '✓' : (i+1);
+    return `<div class="${cls}"><div class="step-line"></div><div class="step-dot">${dotContent}</div><div class="step-label">${s.label}</div></div>`;
+  }).join('');
+
+  document.getElementById('journey-back-btn').disabled = !(p.contract || p.deposit || p.ready);
+
+  const stepKey = nextStepKey(p);
+  const actionBox = document.getElementById('journey-action');
+  if(stepKey){
+    const req = DOC_REQUIREMENTS[stepKey];
+    const uploaded = p.docs[stepKey];
+    actionBox.innerHTML = `
+      <div class="journey-next">
+        <p>Siguiente paso: <strong>${req.label}</strong></p>
+        <div class="doc-upload">
+          <label class="doc-label">${req.docLabel}</label>
+          <input type="file" class="doc-input" id="doc-input-${stepKey}" onchange="handleDocUpload('${stepKey}', this)">
+          <div class="doc-status" id="doc-status-${stepKey}">${uploaded ? `<i>📎</i> ${uploaded}` : 'Sin archivo cargado todavía.'}</div>
+        </div>
+        <button class="submit-btn" style="width:auto;padding:9px 18px;margin-top:10px;" ${uploaded ? '' : 'disabled'} onclick="advanceJourney()">${req.label}</button>
+      </div>`;
+  } else {
+    actionBox.innerHTML = `
+      <div class="journey-done journey-done-festive">
+        <div class="confetti-row">🎉 ✈️ 🎊</div>
+        <p class="festive-title">¡Todo listo, ${p.first}!</p>
+        <p class="festive-text">Tu lugar en el viaje está confirmado al 100%. Contrato firmado, depósito confirmado y documentos completos — ya sólo falta empacar la maleta.</p>
+        <p class="festive-sub">¡Nos vemos en el aeropuerto! ✈️🎊</p>
+      </div>`;
+  }
+}
+function handleDocUpload(stageKey, inputEl){
+  const p = participants.find(x=>x.id===demoParticipantId);
+  if(!p || !inputEl.files || !inputEl.files[0]) return;
+  p.docs[stageKey] = inputEl.files[0].name;
+  renderJourney();
+  renderDash();
+  saveParticipants();
+}
+function advanceJourney(){
+  const p = participants.find(x=>x.id===demoParticipantId);
+  const stepKey = nextStepKey(p);
+  if(!stepKey || !p.docs[stepKey]) return;
+  p[stepKey] = true;
+  renderJourney();
+  renderDash();
+  saveParticipants();
+}
+
+async function tryLogin(){
+  const val = document.getElementById('pw-input').value;
+  if(val === 'lead2026'){
+    document.getElementById('pw-error').style.display='none';
+    document.getElementById('pw-input').value='';
+    showView('dash');
+    await refreshDash();
+    populateTripDatesInputs();
+  } else {
+    document.getElementById('pw-error').style.display='block';
+  }
+}
+function logout(){ showView('gate'); }
+
+function stageOf(p){
+  if(p.withdrawn) return 'withdrawn';
+  if(p.ready) return 'ready';
+  if(p.contract && p.deposit) return 'confirmed';
+  if(p.contract || p.deposit) return 'progress';
+  return 'applied';
+}
+const stageLabel = {applied:'Applied', progress:'En proceso', confirmed:'Confirmado', ready:'Listo para volar', withdrawn:'Retirado'};
+const stageClass = {applied:'stage-applied', progress:'stage-progress', confirmed:'stage-confirmed', ready:'stage-ready', withdrawn:'stage-withdrawn'};
+
+function toggleFlag(id, flag){
+  const p = participants.find(p=>p.id===id);
+  p[flag] = !p[flag];
+  renderDash();
+  if(id===demoParticipantId) renderJourney();
+  saveParticipants();
+}
+function markReady(id){
+  const p = participants.find(p=>p.id===id);
+  if(stageOf(p)==='confirmed') p.ready = true;
+  renderDash();
+  if(id===demoParticipantId) renderJourney();
+  saveParticipants();
+}
+function withdrawP(id){
+  const p = participants.find(p=>p.id===id);
+  p.withdrawn = true;
+  renderDash();
+  if(id===demoParticipantId) renderJourney();
+  saveParticipants();
+}
+function togglePreview(rowId){
+  const el = document.getElementById('preview-'+rowId);
+  el.style.display = el.style.display==='block' ? 'none' : 'block';
+}
+function toggleDocsPanel(rowId){
+  const el = document.getElementById('docs-panel-'+rowId);
+  el.style.display = el.style.display==='block' ? 'none' : 'block';
+}
+
+function renderDash(){
+  const active = participants.filter(p=>!p.withdrawn);
+  const confirmed = active.filter(p=>stageOf(p)==='confirmed'||stageOf(p)==='ready').length;
+  const overdue = active.filter(p=>daysOverdue(p)>0).length;
+  const dropped = participants.filter(p=>p.withdrawn).length;
+
+  document.getElementById('stat-row').innerHTML = `
+    <div class="stat"><div class="num">${active.length}</div><div class="lab">Activos</div></div>
+    <div class="stat"><div class="num">${confirmed}</div><div class="lab">Confirmados</div></div>
+    <div class="stat"><div class="num">${overdue}</div><div class="lab">Atrasados</div></div>
+    <div class="stat"><div class="num">${dropped}</div><div class="lab">Retirados</div></div>
+  `;
+
+  const push = active.filter(p=>daysOverdue(p)>0).sort((a,b)=>daysOverdue(b)-daysOverdue(a));
+  const pushList = document.getElementById('push-list');
+  if(push.length===0){
+    pushList.innerHTML = `<div class="push-empty">Nada que avisar hoy.</div>`;
+  } else {
+    pushList.innerHTML = push.map(p=>{
+      const stepKey = nextStepKey(p);
+      const transition = stepKey ? DOC_REQUIREMENTS[stepKey].pushLabel : 'avanzar';
+      const overdueDays = daysOverdue(p);
+      const msg = `Hola ${p.first}, vamos súper bien con tu lugar en el viaje. Nos falta que ${transition} — llevas ${overdueDays} días de atraso. ¿Lo vemos hoy? 🧳`;
+      return `
+        <div class="push-item">
+          <div>
+            <div class="push-name">${p.first} ${p.last}</div>
+            <div class="push-meta">${overdueDays} días de atraso · ${transition}</div>
+            <div class="msg-preview" id="preview-${p.id}">${msg}</div>
+          </div>
+          <div class="push-actions">
+            <button class="pill-btn copy-btn" onclick="togglePreview('${p.id}')">Ver mensaje</button>
+            <button class="pill-btn" onclick="alert('Snooze de demo: se ocultaría 2 días.')">Posponer</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  document.getElementById('roster-body').innerHTML = participants.map(p=>{
+    const stage = stageOf(p);
+    const pOverdue = daysOverdue(p);
+    const overdueTag = (pOverdue>0 && !p.withdrawn) ? `<span class="overdue-badge">· ${pOverdue}d atraso</span>` : '';
+    const disabled = p.withdrawn ? 'disabled' : '';
+    return `
+      <tr>
+        <td>
+          <div class="name-cell">${p.first} ${p.last}</div>
+          <div class="sub-cell">${p.school} · ${p.wa}</div>
+        </td>
+        <td>
+          <span class="stage-chip ${stageClass[stage]}">${stageLabel[stage]}</span>${overdueTag}
+          <div class="progress-bar">${p.withdrawn ? '' : STAGES.map((s,i)=>{
+            const idx = currentStepIndex(p);
+            let scls='progress-seg';
+            if(i<idx) scls+=' done'; else if(i===idx) scls+=' current';
+            return `<span class="${scls}" title="${s.label}"></span>`;
+          }).join('')}</div>
+          ${!p.withdrawn ? `<div class="progress-caption">Paso ${currentStepIndex(p)} de ${STAGES.length-1} · ${STAGES[currentStepIndex(p)] ? STAGES[currentStepIndex(p)].label : STAGES[STAGES.length-1].label}</div>` : ''}
+          ${!p.withdrawn ? `
+          <button class="docs-toggle" onclick="toggleDocsPanel('${p.id}')">Documentos (${Object.keys(p.docs).length}/3)</button>
+          <div class="docs-panel" id="docs-panel-${p.id}">
+            ${Object.keys(DOC_REQUIREMENTS).map(k=>{
+              const has = p.docs[k];
+              return `<div class="docs-row"><span>${DOC_REQUIREMENTS[k].docLabel}</span><span class="${has?'ok':'pending'}">${has ? '📎 '+has : 'Pendiente'}</span></div>`;
+            }).join('')}
+          </div>` : ''}
+        </td>
+        <td>
+          <div class="toggle-wrap">
+            <label class="toggle"><input type="checkbox" ${p.contract?'checked':''} ${disabled} onchange="toggleFlag('${p.id}','contract')">Contrato</label>
+            <label class="toggle"><input type="checkbox" ${p.deposit?'checked':''} ${disabled} onchange="toggleFlag('${p.id}','deposit')">Depósito</label>
+          </div>
+        </td>
+        <td>
+          <div class="row-actions">
+            ${stage==='confirmed' ? `<button class="icon-btn" onclick="markReady('${p.id}')">Listo para volar</button>` : ''}
+            ${!p.withdrawn ? `<button class="back-btn" ${(!p.contract && !p.deposit && !p.ready) ? 'disabled' : ''} onclick="moveBack('${p.id}')">← Retroceder</button>` : ''}
+            ${!p.withdrawn ? `<button class="icon-btn" onclick="withdrawP('${p.id}')">Retirar</button>` : `<span class="sub-cell">Retirado</span>`}
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+renderDash();
+</script>
+
+</body>
+</html>
